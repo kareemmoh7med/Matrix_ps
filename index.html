@@ -563,7 +563,7 @@ function calcCost(deviceType, mode, ms){
   const hours = ms/3600000;
   return Math.round(hours * rate(deviceType, mode));
 }
-function nowISO(){ return new Date().toISOString(); }
+function nowISO(){ return new Date(nowMs()).toISOString(); }
 let serverTimeOffset = 0;
 function nowMs(){ return Date.now() + serverTimeOffset; }
 async function syncServerTime(){
@@ -978,7 +978,7 @@ async function openDeviceModal(id){
       document.getElementById('mClose').onclick = closeModal;
       return;
     }
-    const nowVal = toLocalInputValue(new Date());
+    const nowVal = toLocalInputValue(new Date(nowMs()));
     showModal(`
       <button class="close-x" id="mClose">✕</button>
       <h3>بدء جلسة — ${dv.name}</h3>
@@ -1011,7 +1011,7 @@ async function openDeviceModal(id){
     `);
     document.getElementById('mClose').onclick = closeModal;
     let startMode = 'now', mode='single', durMode='fixed';
-    document.getElementById('segNow').onclick = (e)=>{ startMode='now'; setActive(e.target,['segNow','segCustom']); document.getElementById('startTime').disabled=true; document.getElementById('startTime').value=toLocalInputValue(new Date()); };
+    document.getElementById('segNow').onclick = (e)=>{ startMode='now'; setActive(e.target,['segNow','segCustom']); document.getElementById('startTime').disabled=true; document.getElementById('startTime').value=toLocalInputValue(new Date(nowMs())); };
     document.getElementById('segCustom').onclick = (e)=>{ startMode='custom'; setActive(e.target,['segNow','segCustom']); document.getElementById('startTime').disabled=false; };
     document.getElementById('modeSingle').onclick = (e)=>{ mode='single'; setActive(e.target,['modeSingle','modeMulti']); };
     document.getElementById('modeMulti').onclick = (e)=>{ mode='multi'; setActive(e.target,['modeSingle','modeMulti']); };
@@ -1019,7 +1019,7 @@ async function openDeviceModal(id){
     document.getElementById('durOpen').onclick = (e)=>{ durMode='open'; setActive(e.target,['durFixed','durOpen']); document.getElementById('durHours').disabled=true; };
 
     document.getElementById('startBtn').onclick = async ()=>{
-      const startTimeVal = startMode==='now' ? new Date().toISOString() : new Date(document.getElementById('startTime').value).toISOString();
+      const startTimeVal = startMode==='now' ? new Date(nowMs()).toISOString() : new Date(document.getElementById('startTime').value).toISOString();
       const durHours = durMode==='fixed' ? parseFloat(document.getElementById('durHours').value||'1') : null;
       devices[id].session = {
         startTime: startTimeVal,
@@ -1169,7 +1169,7 @@ function openHistoryModal(){
   `).join('') : `<tr><td colspan="7" class="empty">لا يوجد سجل جلسات بعد</td></tr>`;
 
   const totalToday = history.filter(h=>{
-    const d = new Date(h.endTime); const t = new Date();
+    const d = new Date(h.endTime); const t = new Date(nowMs());
     return d.toDateString()===t.toDateString();
   }).reduce((a,h)=>a+h.cost,0);
 
